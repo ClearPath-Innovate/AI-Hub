@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClearPath AI Hub — Navigation Map</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f0f2f7;
+    --navy: #1a2744;
+    --blue-border: #3b82f6;
+    --blue-bg: #eff6ff;
+    --blue-text: #1d4ed8;
+    --green-border: #22c55e;
+    --green-bg: #f0fdf4;
+    --green-text: #15803d;
+    --orange-border: #f97316;
+    --orange-bg: #fff7ed;
+    --orange-text: #c2410c;
+    --card-bg: #ffffff;
+    --subitem-bg: #ffffff;
+    --text-primary: #1e293b;
+    --text-muted: #64748b;
+    --text-light: #94a3b8;
+    --connector: #cbd5e1;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text-primary);
+    padding: 2.5rem 2rem 3rem;
+    min-width: 860px;
+  }
+
+  /* PAGE TITLE */
+  .page-label {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 1.5rem;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--navy);
+    border-radius: 16px;
+    padding: 2rem 2.5rem 1.75rem;
+    text-align: center;
+    max-width: 580px;
+    margin: 0 auto 0;
+    position: relative;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #7a90b8;
+    margin-bottom: 0.5rem;
+  }
+  .hero-title {
+    font-size: 26px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 0.6rem;
+  }
+  .hero-desc {
+    font-size: 13.5px;
+    color: #8fa3c8;
+    line-height: 1.6;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  /* CONNECTOR LINE FROM HERO */
+  .hero-connector {
+    display: flex;
+    justify-content: center;
+    height: 36px;
+  }
+  .hero-connector::before {
+    content: '';
+    width: 1px;
+    background: var(--connector);
+    height: 100%;
+    display: block;
+  }
+
+  /* TOP CONNECTORS — 3 branches */
+  .branch-connectors {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    height: 36px;
+    position: relative;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .branch-connectors::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(100% / 6);
+    right: calc(100% / 6);
+    height: 1px;
+    background: var(--connector);
+  }
+  .branch-connectors .branch-line {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .branch-connectors .branch-line::before {
+    content: '';
+    width: 1px;
+    height: 100%;
+    background: var(--connector);
+    display: block;
+  }
+
+  /* COLUMNS */
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+
+  /* SECTION CARD */
+  .section-card {
+    border-radius: 14px;
+    border: 1.5px solid;
+    padding: 1.1rem 1.2rem 1.2rem;
+    background: var(--card-bg);
+  }
+  .section-card.blue { border-color: var(--blue-border); background: var(--blue-bg); }
+  .section-card.green { border-color: var(--green-border); background: var(--green-bg); }
+  .section-card.orange { border-color: var(--orange-border); background: var(--orange-bg); }
+
+  .section-icon { font-size: 22px; margin-bottom: 0.4rem; display: block; }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+  }
+  .blue .section-title { color: var(--blue-text); }
+  .green .section-title { color: var(--green-text); }
+  .orange .section-title { color: var(--orange-text); }
+
+  .section-desc {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 0.75rem;
+  }
+
+  .go-here-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 0.25rem;
+  }
+  .go-here-text {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .blue .go-here-text { color: #3b5c9e; }
+  .green .go-here-text { color: #1a6640; }
+  .orange .go-here-text { color: #9a4015; }
+
+  /* CONNECTOR from section to subitems */
+  .col-connector {
+    height: 10px;
+    display: flex;
+    justify-content: center;
+  }
+  .col-connector::before {
+    content: '';
+    width: 1px;
+    background: var(--connector);
+    height: 100%;
+    display: block;
+  }
+
+  /* SUB-ITEMS */
+  .subitem {
+    background: var(--subitem-bg);
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.6rem 0.85rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    border-left: 3px solid;
+  }
+  .subitem.blue { border-left-color: var(--blue-border); }
+  .subitem.green { border-left-color: var(--green-border); }
+  .subitem.orange { border-left-color: var(--orange-border); }
+  .subitem.dashed {
+    border-style: dashed;
+    border-left-style: dashed;
+    background: #fafafa;
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+    opacity: 0.8;
+  }
+  .subitem.dashed .subitem-icon { font-size: 12px; }
+  .subitem.dashed .subitem-title { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+  .subitem.dashed .subitem-desc { font-size: 10px; }
+  .subitem.red { border-left-color: #ef4444; }
+
+  .subitem-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .subitem-content { min-width: 0; }
+  .subitem-title {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.3;
+  }
+  .subitem-desc {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 1px;
+    line-height: 1.4;
+  }
+
+  /* SECTION SPACER */
+  .section-gap { margin-top: 2.5rem; }
+
+  /* USER JOURNEYS */
+  .journeys-section {
+    max-width: 860px;
+    margin: 2.5rem auto 0;
+    background: var(--card-bg);
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1.5rem 1.75rem;
+  }
+  .journeys-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 1.25rem;
+  }
+  .journey-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 0.85rem;
+  }
+  .journey-row:last-child { margin-bottom: 0; }
+  .journey-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+    min-width: 180px;
+  }
+  .journey-arrow { font-size: 11px; color: var(--text-light); }
+  .pill {
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .pill.dark { background: var(--navy); color: #fff; }
+  .pill.blue { background: #dbeafe; color: var(--blue-text); }
+  .pill.green { background: #dcfce7; color: var(--green-text); }
+  .pill.orange { background: #ffedd5; color: var(--orange-text); }
+  .pill.red { background: #fee2e2; color: #b91c1c; }
+  .pill.gray { background: #f1f5f9; color: #475569; }
+</style>
+</head>
+<body>
+
+<p class="page-label">How to navigate the hub</p>
+
+<!-- HERO -->
+<div class="hero">
+  <p class="hero-eyebrow">Start Here</p>
+  <h1 class="hero-title">🧠 ClearPath AI Hub</h1>
+  <p class="hero-desc">The central place for learning how we use AI, building practical workflows, and managing live systems across ClearPath.</p>
+</div>
+
+<!-- CONNECTOR HERO → BRANCHES -->
+<div class="hero-connector"></div>
+<div class="branch-connectors">
+  <div class="branch-line"></div>
+  <div class="branch-line"></div>
+  <div class="branch-line"></div>
+</div>
+
+<!-- COLUMNS -->
+<div class="columns">
+
+  <!-- LEARN -->
+  <div class="col">
+    <div class="section-card blue">
+      <span class="section-icon">📚</span>
+      <div class="section-title">Learn</div>
+      <p class="section-desc">Understand the basics, key terms, and how our systems work.</p>
+      <p class="go-here-label">Go here if</p>
+      <p class="go-here-text">you're new, need context, or want to understand what we've built</p>
+    </div>
+    <div class="col-connector"></div>
+    <div class="subitem blue">
+      <span class="subitem-icon">📖</span>
+      <div class="subitem-content">
+        <div class="subitem-title">AI Playbook</div>
+        <div class="subitem-desc">How to think about AI at ClearPath</div>
+      </div>
+    </div>
+    <div class="subitem blue">
+      <span class="subitem-icon">📋</span>
+      <div class="subitem-content">
+        <div class="subitem-title">Glossary</div>
+        <div class="subitem-desc">Key terms & definitions</div>
+      </div>
+    </div>
+    <div class="subitem blue">
+      <span class="subitem-icon">⚙️</span>
+      <div class="subitem-content">
+        <div class="subitem-title">Systems</div>
+        <div class="subitem-desc">How the tech actually works</div>
+      </div>
+    </div>
+    <div class="subitem blue">
+      <span class="subitem-icon">🗺️</span>
+      <div class="subitem-content">
+        <div class="subitem-title">Build Path Guide</div>
+        <div class="subitem-desc">No-code → API → Custom</div>
+      </div>
+    </div>
+    <div class="subitem blue dashed">
+      <span class="subitem-icon">🧰</span>
+      <div class="subitem-content">
+        <div class="subitem-title">Tool Shelf</div>
+        <div class="subitem-desc">What we use & why</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUILD -->
+  <div class="col">
+    <div class="section-card green">
+      <span class="section-icon">🛠️</span>
+      <div class="section-title">Build</div>
+      <p class="section-desc">Templates, guides, and starting points for creating workflows.</p>
+      <p class="go-here-label">Go here if</p>
+      <p class="go-here-text">you have a process to improve and want to start building</p>
+    </div>
+    <div class="col-connector"></div>
+    <div class="subitem green">
+      <span class="subitem-icon">📄</span>
+      <div class="subitem-content">
+        <div class="subitem-title">Templates</div>
+        <div class="subitem-desc">Agent, Dashboard, Digest starters</div>
+      </div>
+    </div>
+    <div class="subitem green">
+      <span class="subitem-icon">⚡</span>
+      <div class="subitem-content">
+        <div class="subitem-title">Prompt Starters</div>
+        <div class="subitem-desc">27 tested prompts by use case</div>
+      </div>
+    </div>
+    <div class="subitem green dashed">
+      <span class="subitem-icon">🏢</span>
+      <div class="subitem-content">
+        <div class="subitem-title">Dept AI Opportunities</div>
+        <div class="subitem-desc">High-value projects by team</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPERATIONS -->
+  <div class="col">
+    <div class="section-card orange">
+      <span class="section-icon">⚙️</span>
+      <div class="section-title">Operations</div>
+      <p class="section-desc">Manage dashboards, automations, and live systems.</p>
+      <p class="go-here-label">Go here if</p>
+      <p class="go-here-text">something is live and needs maintenance or handoff</p>
+    </div>
+    <div class="col-connector"></div>
+    <div class="subitem orange">
+      <span class="subitem-icon">📁</span>
+      <div class="subitem-content">
+        <div class="subitem-title">Active AI Projects</div>
+        <div class="subitem-desc">All live systems + status</div>
+      </div>
+    </div>
+    <div class="subitem orange">
+      <span class="subitem-icon">🖥️</span>
+      <div class="subitem-content">
+        <div class="subitem-title">Job Scraper</div>
+        <div class="subitem-desc">Weekly digest — runs every Monday</div>
+      </div>
+    </div>
+    <div class="subitem orange dashed" style="margin-left: 14px;">
+      <span class="subitem-icon">🗂️</span>
+      <div class="subitem-content">
+        <div class="subitem-title">Resources</div>
+      </div>
+    </div>
+    <div class="subitem orange dashed" style="margin-left: 14px;">
+      <span class="subitem-icon">🏛️</span>
+      <div class="subitem-content">
+        <div class="subitem-title">Tracked Organizations</div>
+      </div>
+    </div>
+    <div class="subitem orange dashed" style="margin-left: 14px;">
+      <span class="subitem-icon">🔑</span>
+      <div class="subitem-content">
+        <div class="subitem-title">Credentials & Access</div>
+      </div>
+    </div>
+    <div class="subitem orange">
+      <span class="subitem-icon">🏛️</span>
+      <div class="subitem-content">
+        <div class="subitem-title">Hearing Dashboard</div>
+        <div class="subitem-desc">Congressional calendar — Streamlit</div>
+      </div>
+    </div>
+    <div class="subitem red">
+      <span class="subitem-icon">🔑</span>
+      <div class="subitem-content">
+        <div class="subitem-title">Offboarding SOP</div>
+        <div class="subitem-desc">Keys to the Kingdom at top</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- USER JOURNEYS -->
+<div class="journeys-section">
+  <p class="journeys-title">User journeys — who goes where</p>
+
+  <div class="journey-row">
+    <span class="journey-label">"I'm new to ClearPath AI"</span>
+    <span class="pill dark">Hub homepage</span>
+    <span class="journey-arrow">→</span>
+    <span class="pill blue">Learn</span>
+    <span class="journey-arrow">→</span>
+    <span class="pill blue">AI Playbook</span>
+    <span class="journey-arrow">→</span>
+    <span class="pill blue">Glossary</span>
+    <span class="journey-arrow">→</span>
+    <span class="pill blue">Build Path Guide</span>
+  </div>
+
+  <div class="journey-row">
+    <span class="journey-label">"I want to build something"</span>
+    <span class="pill dark">Hub homepage</span>
+    <span class="journey-arrow">→</span>
+    <span class="pill green">Build</span>
+    <span class="journey-arrow">→</span>
+    <span class="pill green">Templates + Prompts</span>
+  </div>
+
+  <div class="journey-row">
+    <span class="journey-label">"The digest didn't send"</span>
+    <span class="pill dark">Hub homepage</span>
+    <span class="journey-arrow">→</span>
+    <span class="pill orange">Operations</span>
+    <span class="journey-arrow">→</span>
+    <span class="pill orange">Job Scraper</span>
+    <span class="journey-arrow">→</span>
+    <span class="pill orange">Troubleshooting</span>
+  </div>
+
+  <div class="journey-row">
+    <span class="journey-label">"Someone is leaving"</span>
+    <span class="pill dark">Hub homepage</span>
+    <span class="journey-arrow">→</span>
+    <span class="pill orange">Operations</span>
+    <span class="journey-arrow">→</span>
+    <span class="pill red">Offboarding SOP</span>
+    <span class="journey-arrow">→</span>
+    <span class="pill red">🔑 Keys to the Kingdom</span>
+  </div>
+
+  <div class="journey-row">
+    <span class="journey-label">"What tool should I use?"</span>
+    <span class="pill dark">Hub homepage</span>
+    <span class="journey-arrow">→</span>
+    <span class="pill blue">Learn</span>
+    <span class="journey-arrow">→</span>
+    <span class="pill gray">Tool Shelf</span>
+    <span class="journey-arrow">+</span>
+    <span class="pill green">Prompt Starters</span>
+  </div>
+</div>
+
+</body>
+</html>
